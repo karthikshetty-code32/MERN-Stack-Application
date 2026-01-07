@@ -6,6 +6,13 @@ WORKDIR /app
 
 # Copy package files and install dependencies
 COPY package*.json ./
+
+#This alone fixes most ECONNRESET errors. -Force npm to use the official registry + retries
+RUN npm config set registry https://registry.npmjs.org/ \
+    && npm config set fetch-retries 5 \
+    && npm config set fetch-retry-mintimeout 20000 \
+    && npm config set fetch-retry-maxtimeout 120000
+#Add this before npm install in your Dockerfile:
 RUN npm install
 
 # Copy application source code
